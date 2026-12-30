@@ -1,0 +1,105 @@
+<!doctype html><html lang="ru"><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><title>✧</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#080e1a;color:#ffdfa1;font:16px Georgia,serif;overflow:hidden;user-select:none;-webkit-user-select:none}
+main{height:100vh;height:100dvh;background:radial-gradient(ellipse at 48% 42%,#254958 0,#102638 36%,#070d19 73%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3.3dvh;perspective:1200px;touch-action:none}
+canvas{position:absolute;inset:0;pointer-events:none}
+header{font:12px Arial;letter-spacing:5px;text-transform:uppercase}
+#reveal{width:min(82vw,39dvh,385px);aspect-ratio:360/632;animation:arrive 2.45s cubic-bezier(.15,.7,.21,1) both}
+#reveal,#card{transform-style:preserve-3d}
+#card{width:100%;height:100%;cursor:grab;position:relative}
+#card:active{cursor:grabbing}
+.face,.edge{position:absolute;inset:0;border-radius:4%;background:#102332;mask:radial-gradient(circle at 0 78%,transparent 2.1%,black 2.25%) left/51% 100% no-repeat,radial-gradient(circle at 100% 78%,transparent 2.1%,black 2.25%) right/51% 100% no-repeat}
+.face{backface-visibility:hidden;-webkit-backface-visibility:hidden;transform:translateZ(4px);overflow:hidden}
+#back{transform:rotateY(180deg) translateZ(4px)}
+.edge{background:linear-gradient(25deg,#915f2a,#ffeab7,#a36929,#ffde93)}
+.face:after{content:'';position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,#ffedb70a 43%,#ffeece44 50%,transparent 61%) var(--p,80%) 0/300% 100%;mix-blend-mode:screen}
+svg{display:block;width:100%;height:100%}
+#q{position:absolute;width:52px;height:24px;top:105%;left:50%;margin-left:-26px;opacity:.7;pointer-events:none}
+@media(prefers-reduced-motion:no-preference){
+#reveal{animation:rise 2.65s .22s backwards,tilt 7s 5.3s 3}
+#q{opacity:0;animation:hint 7s 5.3s 3}
+@keyframes rise{from{transform:translate3d(-12%,105vh,-240px) rotateZ(-14deg) rotateY(34deg) rotateX(38deg);animation-timing-function:cubic-bezier(.19,.62,.22,1)}62%{transform:translate3d(1%,-3%,-12px) rotateZ(3deg) rotateY(-9deg) rotateX(4deg)}to{transform:none}}
+@keyframes tilt{13%{rotate:y -19deg}26%{rotate:y 4deg}36%{rotate:y 0deg}}
+@keyframes hint{0%,37%{opacity:0}10%,23%{opacity:.8;transform:translateX(6px)}}
+}</style>
+<main><canvas></canvas>
+<div id="reveal"><div id="card"><div class="face" id="front"></div><div class="face" id="back"></div></div><svg id=q viewBox="0 0 52 24"><path d="M12 5C-21 22 70 22 40 5M41 13L39 4 48 4" stroke="#f4d296" stroke-width="1.6" fill="none"/></svg></div>
+</main>
+<script>const $=q=>document.querySelector(q),card=$('#card'),main=$('main'),reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
+let seed=703,r=()=> (seed=seed*16807%2147483647)/2147483647
+const many=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('')
+const path=(d,fill='none',stroke='#cfa664',w=1)=>`<path d="${d}" fill="${fill}" stroke="${stroke}" stroke-width="${w}"/>`
+const label=(s,y,size,spacing=0,x=180,color='#ffe6b4',italic=false)=>`<text x="${x}" y="${y}" text-anchor="middle" fill="${color}" font-family="Georgia,Times New Roman,serif" font-size="${size}" letter-spacing="${spacing}" font-style="${italic?'italic':'normal'}">${s}</text>`
+const star=(x,y,k)=>`<g transform="translate(${x} ${y}) scale(${k})">${path('M0 -10Q1 -1 7 0Q1 1 0 10Q-1 1 -7 0Q-1 -1 0 -10','#ffe1a0','none')}</g>`
+const stars=many(115,()=>star(22+r()*316,26+r()*299,.06+r()**4*.46))
+const tower=(x,y,w,h,top)=>`<g transform="translate(${x} ${y})">
+${path('M-'+w+' 0v'+h+'h'+2*w+'V0Z','#122836','#dcba79',.8)}
+${path('M0 0h'+w+'v'+h+'H0Z','#081521','none')}
+${path(`M${-w-3} 0 Q-4 -9 0 -${top} Q4 -9 ${w+3} 0 Z M0 -${top}v-11l10 3 -10 3`,'#0c2232','#e1b977',.9)}
+${path(`M-${w+2} 4h${2*w+4} M-${w} 7h${2*w}`)}
+${many(Math.floor(h/16),j=>many(3,i=>`<rect x="${(i-1)*w*.61-1.2}" y="${12+j*16}" rx="1.3" width="2.5" height="6" fill="${r()>.32?'#ffe09a':'#75694f'}"/>`))}</g>`
+let castle=tower(212,175,12,100,47)+tower(158,141,16,136,62)+tower(128,192,10,86,52)+tower(186,187,13,91,37)+tower(246,205,13,77,55)+tower(99,225,10,58,38)+tower(222,224,10,54,31)+tower(145,227,11,52,43)+tower(176,216,16,62,29)
+let art=`<circle cx="180" cy="183" r="118" fill="none" stroke="#d4ae6a" stroke-width=".7"/><circle cx="180" cy="183" r="112" fill="none" stroke="#dfc284" stroke-dasharray="1 5"/>
+<circle cx="207" cy="162" r="92" fill="url(#glow)"/><circle cx="207" cy="162" r="49" fill="#ffdda0"/>
+${path('M22 261L55 220 70 236 107 188 179 256 277 198 338 262V317H22','#264351','#a2906b',.6)}
+${castle}
+${path('M20 282L87 265 119 269 164 247 218 257 258 249 340 286V320H20Z','#091a26','none')}
+${many(48,i=>{let x=i<24?22+r()*105:230+r()*108,h=12+r()*37+Math.abs(x-180)*.25;return `<g transform="translate(${x} 301) scale(${h/70})">${path('M0 -70L-7 -40 -3 -42 -12 -24 -6 -27 -16 -4 0 0 16 -4 6 -27 12 -24 3 -42 7 -40Z','#071622','#967b51',.55)}</g>`})}
+${path('M18 298H342V325H18Z','#0a1a27','none')}
+${many(42,()=>path(`M${110+r()*125} ${298+r()*24}h${4+r()*22}`,'none','#bc965d',.5))}
+${star(92,126,1.3)+star(270,98,.85)+star(66,168,.6)}`
+const frame=(id,inside)=>`<svg viewBox="0 0 360 632" xmlns="http://www.w3.org/2000/svg"><defs>
+<linearGradient id="gold${id}" x2=".85" y2="1"><stop stop-color="#aa692c"/><stop offset=".25" stop-color="#ffebae"/><stop offset=".52" stop-color="#b07c3b"/><stop offset=".8" stop-color="#ffe4a0"/><stop offset="1" stop-color="#a0672a"/></linearGradient>
+<radialGradient id="sky${id}" cy=".26" r=".55"><stop stop-color="#315769"/><stop offset="1" stop-color="#0a1a27"/></radialGradient>
+<radialGradient id="glow"><stop stop-color="#ffd59b" stop-opacity=".85"/><stop offset="1" stop-color="#ffc783" stop-opacity="0"/></radialGradient>
+</defs><rect width="360" height="632" fill="url(#sky${id})"/><rect y="493" width="360" height="139" fill="#531c28"/>
+${inside}
+<rect x="4" y="4" width="352" height="624" rx="14" fill="none" stroke="url(#gold${id})" stroke-width="8"/>
+${path('M16 40Q40 40 40 16H320Q320 40 344 40V470Q314 493 344 516V592Q320 592 320 616H40Q40 592 16 592V516Q46 493 16 470Z','none','url(#gold'+id+')',1.5)}
+<path d="M31 493H329" stroke="#eac484" stroke-dasharray="4 5"/>
+${star(23,23,.9)+star(337,23,.9)+star(23,609,.9)+star(337,609,.9)}
+</svg>`
+$('#front').innerHTML=frame('a',stars+art+label('БИЛЕТ НА ДВОИХ',49,13,3)+label('ВСЕЛЕННАЯ',355,16,5)+label('Гарри Поттера',401,41,-1)+path('M60 424H165M195 424H300')+star(180,424,.85)+label('4 января 2027　·　15:00',464,23)+label('МОСКВА   ✦   ЦДМ',542,18,3)+label('Театральный проезд, 5  ·  4 этаж',579,17))
+$('#back').innerHTML=frame('b','<g opacity=".55">'+stars+'</g>'+star(180,103,3)+star(140,113,.65)+star(220,91,.85)+label('Аня,',196,44,0,180,'#ffe2a1',true)+label('с Новым годом!',238,34,0,180,'#ffe2a1',true)+path('M90 270H164M196 270H270')+star(180,270,1)+['Пусть в новом году будет','больше волшебства, тёплых','вечеров в Хогвартсе','и воспоминаний, способных','вызвать самого сильного','Патронуса.'].map((l,i)=>label(l,313+i*29,20,0,180,'#fff0cf',true)).join('')+label('С любовью, Влад',565,29,0,180,'#ffe1a9',true)+star(180,594,.75))
+for(let i=-3.5;i<4;i+=.5){let el=document.createElement('div');el.className='edge';el.style.transform='translateZ('+i+'px)';card.prepend(el)}
+let y=-15,x=0,ty=0,tx=0,drag=null,flip=()=>{ty=180*Math.round(ty/180)+180;tx=0}
+
+card.onpointerdown=e=>{$('#q').style.display='none';$('#reveal').style.animation='none';card.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY,y,x,e.pointerId,0]}
+card.onpointermove=e=>{if(!drag||drag[4]!=e.pointerId)return;let dx=e.clientX-drag[0],dy=e.clientY-drag[1];drag[5]=Math.max(drag[5],Math.hypot(dx,dy));ty=drag[2]+dx*220/card.offsetWidth;tx=Math.max(-65,Math.min(65,drag[3]-dy*.46))}
+card.onpointerup=card.onpointercancel=e=>{if(!drag||drag[4]!=e.pointerId)return;if(drag[5]<6&&e.type=='pointerup')flip();else{let d=ty-drag[2];ty=180*Math.round((ty+Math.sign(d)*Math.min(38,Math.abs(d)*.7))/180);tx=0}drag=null}
+const c=$('canvas'),ctx=c.getContext('2d'),resize=()=>{c.width=innerWidth;c.height=innerHeight};resize();onresize=resize
+let flakes=Array.from({length:165},()=>[r(),r(),.25+r()*1.5,r()*6])
+function tick(t){let a=reduced||drag?0:1;y+=(ty-y)*(drag?.32:.115);x+=(tx-x)*.18
+card.style.transform='rotateX('+(x+a*Math.cos(t/1430)*3)+'deg) rotateY('+(y+a*Math.sin(t/1650)*7)+'deg)'
+card.style.setProperty('--p',50+46*Math.sin(y*.01745+t*.00074*a)+'%')
+ctx.clearRect(0,0,c.width,c.height)
+for(let [u,v,k,p] of flakes){let f=reduced?0:t;ctx.globalAlpha=.5+.4*Math.sin(p+f*.0015);ctx.fillStyle=p>3?'#ffcf88':'#e2f6ff';ctx.beginPath();ctx.arc(u*c.width+15*Math.sin(p+f*.0005),(v*c.height+f*.013*k)%c.height,k,0,7);ctx.fill()}
+requestAnimationFrame(tick)}requestAnimationFrame(tick)
+
+function cast(){
+ if(reduced)return
+ const particleLayer=document.createDocumentFragment()
+ const dust=(u,kind)=>{
+  const glint=kind===2, core=kind===1
+  const p=document.createElement('span')
+  const angle=u*14, noise=core?0:glint?1:4
+  const x=50+57*Math.sin(angle)+(r()-.5)*noise
+  const y=103-109*u+(r()-.5)*noise
+  const z=65*Math.cos(angle)
+  const size=glint?13+r()*10:core?2.3:1+r()*3
+  p.style.cssText=`pointer-events:none;position:absolute;left:${x}%;top:${y}%;width:${size}px;height:${size}px;opacity:0;border-radius:50%;background:${core?'#fffbd9':r()>.3?'#ffd976':'#fff6d8'};box-shadow:0 0 ${core?6:3}px #ffc76c,0 0 ${glint?20:9}px #ffac3488;transform:translateZ(${z}px)`
+  if(glint)p.style.clipPath='polygon(50% 0,58% 40%,92% 50%,58% 58%,50% 100%,42% 58%,8% 50%,42% 40%)'
+  const moveX=core?0:60*(r()-.5),moveY=core?2:-8-40*r()
+  const duration=core?265:glint?660:500+r()*750
+  const anim=p.animate([{opacity:0,translate:'0 0',scale:.2},{offset:.17,opacity:1,scale:1},{offset:.46,opacity:core?.32:.76,scale:glint?.5:.8},{opacity:0,translate:moveX+'px '+moveY+'px',scale:.05}],{duration,delay:480+u*1920,easing:'ease-out'})
+  anim.onfinish=()=>p.remove()
+  particleLayer.append(p)
+ }
+ for(let i=0;i<380;i++)dust(i/380,1)
+ for(let i=0;i<245;i++)dust(r(),0)
+ for(let i=0;i<12;i++)dust((i+.5)/12,2)
+ card.append(particleLayer)
+}
+cast()
+</script></html>
+
